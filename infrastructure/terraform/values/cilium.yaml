@@ -6,6 +6,11 @@ hubble:
     enabled: true
   ui:
     enabled: true
+  tls:
+    auto:
+      # The default "helm" method only issues certs on install/upgrade (1-year validity)
+      # and never renews them; cronJob regenerates them on a schedule.
+      method: "cronJob"
 ingressController:
   default: true
   enabled: true
