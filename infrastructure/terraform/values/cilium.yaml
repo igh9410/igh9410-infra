@@ -29,7 +29,11 @@ operator:
   replicas: 1
 routingMode: native
 tunnelProtocol: vxlan
-socketLB.hostNamespaceOnly: true
+socketLB:
+  # Skip socket-level LB inside pod namespaces (per-packet tc LB is used there instead).
+  # Needed for proxies that forward traffic to ClusterIPs, e.g. the Tailscale operator.
+  # Must be nested: a dotted key is not expanded by Helm and is silently ignored.
+  hostNamespaceOnly: true
 ipv4NativeRoutingCIDR: 10.42.0.0/16
 autoDirectNodeRoutes: true
 directRoutingSkipUnreachable: true
