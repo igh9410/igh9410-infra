@@ -26,4 +26,4 @@ patches:
         value: gcp-secret-manager-dev
 images:
   - name: ghcr.io/igh9410/gramnuri-api
-    newTag: c28ddb6375065932194d7b36da52dde6ca2fff08
+    newTag: 059606879305f7afb51dae555c1d50a99c82b39e
