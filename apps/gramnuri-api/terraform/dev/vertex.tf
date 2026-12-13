@@ -20,20 +20,10 @@ resource "google_project_iam_member" "vertex_user" {
   member  = "serviceAccount:${google_service_account.vertex.email}"
 }
 
-# The cluster is a homelab, not GKE, so a key is used, as for ESO
-# (infrastructure/terraform/gcp.tf). Terraform does not write it into Secret
-# Manager; copy it into the app secret as VERTEX_AI_CREDENTIALS_JSON:
-#   terraform output -raw vertex_credentials_json \
+# No key here: google_service_account_key would keep the private key in
+# Terraform state. The cluster is a homelab, not GKE, so the app does need a
+# key. Create it with gcloud, piped straight into the app secret as
+# VERTEX_AI_CREDENTIALS_JSON (gramnuri specs/2026-12-13-vertex-ai-backend.md):
+#   gcloud iam service-accounts keys create /dev/stdout \
+#     --iam-account=gramnuri-api-vertex@<project>.iam.gserviceaccount.com \
 #     | <gramnuri>/scripts/set-secret-key.sh <env> api VERTEX_AI_CREDENTIALS_JSON
-# Rotate with: terraform apply -replace=google_service_account_key.vertex
-resource "google_service_account_key" "vertex" {
-  service_account_id = google_service_account.vertex.name
-
-  depends_on = [google_project_service.aiplatform]
-}
-
-output "vertex_credentials_json" {
-  description = "Service account key for VERTEX_AI_CREDENTIALS_JSON in the gramnuri-api secret"
-  value       = base64decode(google_service_account_key.vertex.private_key)
-  sensitive   = true
-}
