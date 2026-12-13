@@ -25,13 +25,20 @@ spec:
             preStop:
               sleep:
                 seconds: 10
+          # A High quality design holds a 2K image (and the model's draft
+          # images) in memory several times over while it is decoded and
+          # uploaded: 128Mi was OOMKilled on 2026-12-13. Idle use is ~20Mi.
+          env:
+            # Keep the Go heap under the limit so GC runs before the OOM killer.
+            - name: GOMEMLIMIT
+              value: 450MiB
           resources:
             limits:
               cpu: 200m
-              memory: 128Mi
+              memory: 512Mi
             requests:
               cpu: 100m
-              memory: 128Mi
+              memory: 256Mi
           startupProbe:
             httpGet:
               path: /healthz
