@@ -21,4 +21,29 @@ resource "cloudflare_r2_bucket" "gramnuri_r2_bucket" {
   storage_class = "Standard"
 }
 
-
+# CORS for browser uploads to presigned PUT URLs and image reads.
+# rl3drenders.com is the RL3DRenders studio site (gramnuri apps/studio-web).
+# This resource owns the bucket's whole CORS policy: edit it here, not in the
+# dashboard, or the next apply puts this back.
+resource "cloudflare_r2_bucket_cors" "gramnuri_r2_bucket" {
+  account_id  = var.cloudflare_account_id
+  bucket_name = cloudflare_r2_bucket.gramnuri_r2_bucket.name
+  rules = [
+    {
+      allowed = {
+        origins = [
+          "http://localhost:3000",
+          "http://localhost:5173",
+          "https://www.landskipifyai.com",
+          "https://landskipifyai.com",
+          "https://rl3drenders.com",
+          "https://www.rl3drenders.com",
+        ]
+        methods = ["GET", "PUT", "POST", "DELETE", "HEAD"]
+        headers = ["*"]
+      }
+      expose_headers  = ["ETag"]
+      max_age_seconds = 3600
+    }
+  ]
+}
