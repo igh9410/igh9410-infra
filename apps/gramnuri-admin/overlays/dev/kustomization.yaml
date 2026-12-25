@@ -26,4 +26,4 @@ patches:
 # apps/gramnuri-admin in the gramnuri repository.
 images:
   - name: ghcr.io/igh9410/gramnuri-admin
-    newTag: "51dae5dc740f6911e05817695f9f859f5a5e4841"
+    newTag: "ab602006ecc7cf6891dcee5efa374ab5c6c16127"
